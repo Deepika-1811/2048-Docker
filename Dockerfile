@@ -1,12 +1,11 @@
-FROM ubuntu:22.04
 
-RUN apt-get update && \
-    apt-get install -y nginx zip curl && \
-    echo "daemon off;" >> /etc/nginx/nginx.conf
+FROM nginx:alpine
 
-RUN curl -o /var/www/html/master.zip -L https://codeload.github.com/gabrielecirulli/2048/zip/master && \
-    cd /var/www/html && unzip master.zip && mv 2048-master/* . && rm -rf 2048-master master.zip
+# Copy the local 2048 game files into Nginx's web directory
+COPY 2048-master/ /usr/share/nginx/html/
 
+# Expose the web server port
 EXPOSE 80
 
-CMD ["/usr/sbin/nginx", "-c", "/etc/nginx/nginx.conf"]
+# Start Nginx in the foreground
+CMD ["nginx", "-g", "daemon off;"]
